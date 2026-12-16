@@ -86,33 +86,46 @@
     }
     .kurs-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
 
+    .ui-icon {
+      width: 14px; height: 14px;
+      flex-shrink: 0; display: inline-block;
+    }
+
     .kurs-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .kurs-name-block { display: flex; flex-direction: column; gap: 4px; }
+    .kurs-name-block { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
     .kurs-name { font-size: 15px; font-weight: 600; color: #1a3a5c; line-height: 1.4; }
     .kurs-standort {
-      display: inline-flex; align-items: center; gap: 4px; align-self: flex-start;
-      font-size: 12px; font-weight: 600; color: #2e6da4;
-      background: #eef4fb; padding: 2px 8px; border-radius: 99px;
+      display: inline-flex; align-items: center; gap: 5px; align-self: flex-start;
+      font-size: 12.5px; font-weight: 500; color: #5b6e82; line-height: 1.3;
     }
+    .kurs-standort .ui-icon { color: #7c90a6; }
     .kurs-badge {
       background: #e8f0fe; color: #1a3a5c;
       font-size: 11px; font-weight: 600;
-      padding: 3px 8px; border-radius: 99px;
+      padding: 3px 9px; border-radius: 99px;
       white-space: nowrap; flex-shrink: 0;
     }
 
     .kurs-datum-block { background: #f4f7fb; border-radius: 8px; padding: 10px 14px; }
     .kurs-wochentag { font-size: 13px; font-weight: 700; color: #1a3a5c; }
     .kurs-datum-zeile { font-size: 13px; color: #555; margin-top: 2px; }
-    .kurs-uhrzeit { font-size: 13px; color: #2e6da4; font-weight: 500; margin-top: 4px; }
+    .kurs-uhrzeit {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 13px; color: #2e6da4; font-weight: 500; margin-top: 5px;
+    }
 
     .anmelde-btn {
-      display: block; background: #2e6da4; color: white;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; background: #2e6da4; color: white;
       text-decoration: none; padding: 11px 20px; border-radius: 8px;
       font-size: 14px; font-weight: 500; text-align: center;
       transition: background 0.2s; margin-top: auto;
     }
     .anmelde-btn:hover { background: #1a3a5c; }
+    .fehler-titel {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-weight: 600; margin-bottom: 4px;
+    }
 
     .keine-termine {
       text-align: center; padding: 60px 20px; color: #888; font-size: 15px;
@@ -185,13 +198,13 @@
 
     <div class="filter-bar">
       <div class="filter-group">
-        <label>Nach Kurs filtern</label>
+        <label for="filter-kurs">Nach Kurs filtern</label>
         <select id="filter-kurs" onchange="filterTermine()">
           <option value="">Alle Kurse</option>
         </select>
       </div>
       <div class="filter-group">
-        <label>Nach Monat filtern</label>
+        <label for="filter-monat">Nach Monat filtern</label>
         <select id="filter-monat" onchange="filterTermine()">
           <option value="">Alle Monate</option>
         </select>
@@ -221,6 +234,13 @@
     let alleTermine = [];
     let termineLadePromise = null;
     const MONATE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+
+    const ICONS = {
+      pin:   '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+      clock: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+      arrow: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
+      alert: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+    };
 
     const KURSNAME = {
       'PTTi':       'Pädiatrisches Teamtraining intern - UK für Kinder- und Jugendheilkunde',
@@ -339,7 +359,7 @@
         }
         container.innerHTML = `
           <div class="fehler">
-            ⚠️ Termine konnten nicht geladen werden.<br>
+            <div class="fehler-titel">${ICONS.alert}<span>Termine konnten nicht geladen werden.</span></div><br>
             <small>Bitte Flow-URL prüfen oder später nochmal versuchen.</small>
           </div>`;
       }
@@ -457,16 +477,16 @@
             <div class="kurs-card-top">
               <div class="kurs-name-block">
                 <div class="kurs-name">${kursname}</div>
-                ${standort ? `<span class="kurs-standort">📍 ${standort}</span>` : ''}
+                ${standort ? `<span class="kurs-standort">${ICONS.pin}<span>${standort}</span></span>` : ''}
               </div>
               ${kursabbrev ? `<span class="kurs-badge">${kursabbrev}</span>` : ''}
             </div>
             <div class="kurs-datum-block">
               <div class="kurs-wochentag">${wochentag}</div>
               ${datumZeile ? `<div class="kurs-datum-zeile">${datumZeile}</div>` : ''}
-              ${uhrzeit    ? `<div class="kurs-uhrzeit">🕐 ${uhrzeit}</div>`    : ''}
+              ${uhrzeit    ? `<div class="kurs-uhrzeit">${ICONS.clock}<span>${uhrzeit}</span></div>` : ''}
             </div>
-            <a href="${anmeldelink}" target="_blank" class="anmelde-btn">Jetzt anmelden →</a>
+            <a href="${anmeldelink}" target="_blank" rel="noopener noreferrer" class="anmelde-btn"><span>Jetzt anmelden</span>${ICONS.arrow}</a>
           </div>`;
       });
 
